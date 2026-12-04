@@ -20,7 +20,7 @@ final class ReponseNettoyeur {
 
     // Fin de phrase suivie d'une majuscule, avec ou sans espace (le modele colle parfois les phrases)
     private static final Pattern PHRASES = Pattern.compile(
-            "(?<=[.!?])(?=\\s*[A-ZÀ-ÝÉ])|(?<=[0-9a-zàâçéèêëîïôûù])(?=[A-ZÉ][a-zéèàù]{3,})");
+            "(?<=[.!?])(?=\\s*[A-ZÀ-ÝÉ])|(?<=[0-9a-zàâçéèêëîïôûù])(?=[A-ZÉ][a-zéèàù]{3,})|(?<=[0-9])(?=[A-ZÉ][a-zéèàù])");
     // Mots qui n'existent pas en francais : signe d'un raisonnement interne en anglais
     private static final Pattern ANGLAIS = Pattern.compile(
             "\\b(we|we're|let's|user|need|needs|should|actually|oops|that's|ensure|output|already|responded|the|is|are|was|not|last|line|this|only|gave|answer|response|respond)\\b",
@@ -30,11 +30,20 @@ final class ReponseNettoyeur {
     private ReponseNettoyeur() {
     }
 
+    // Le modele renvoie parfois deux fois de suite exactement le meme texte (« 4242 » au lieu de « 42 »)
+    private static String moitieSiRepete(String texte) {
+        int n = texte.length();
+        if (n >= 2 && n % 2 == 0 && texte.regionMatches(0, texte, n / 2, n / 2)) {
+            return texte.substring(0, n / 2).strip();
+        }
+        return texte;
+    }
+
     static String nettoyer(String brut) {
         if (brut == null) {
             return "";
         }
-        String texte = brut.strip();
+        String texte = moitieSiRepete(brut.strip());
         if (texte.equals(INCONNU)) {
             return texte;
         }

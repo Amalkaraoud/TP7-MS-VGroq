@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="900" viewBox="0 0 1560 900" font-family="Inter, Arial, sans-serif">
+<rect width="1560" height="900" fill="#ffffff"/>
+<text x="780.0" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#000">D.1 — Question 5 : « Enregistre dans l&#x27;historique la somme de 8 et 2 » (adresses MCP en dur, étape D.4)</text>
+<rect x="30.0" y="52" width="160" height="46" rx="6" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="110.0" y="73" text-anchor="middle" font-size="15" font-weight="700" fill="#000">Swagger UI</text>
+<text x="110.0" y="90" text-anchor="middle" font-size="13" fill="#000">navigateur</text>
+<line x1="110.0" y1="98" x2="110.0" y2="840" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+<rect x="253.33333333333337" y="52" width="160" height="46" rx="6" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="333.33333333333337" y="73" text-anchor="middle" font-size="15" font-weight="700" fill="#000">Passerelle</text>
+<text x="333.33333333333337" y="90" text-anchor="middle" font-size="13" fill="#000">:8888</text>
+<line x1="333.33333333333337" y1="98" x2="333.33333333333337" y2="840" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+<rect x="476.66666666666674" y="52" width="160" height="46" rx="6" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="556.6666666666667" y="73" text-anchor="middle" font-size="15" font-weight="700" fill="#000">Eureka</text>
+<text x="556.6666666666667" y="90" text-anchor="middle" font-size="13" fill="#000">:8761</text>
+<line x1="556.6666666666667" y1="98" x2="556.6666666666667" y2="840" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+<rect x="700.0" y="52" width="160" height="46" rx="6" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="780.0" y="73" text-anchor="middle" font-size="15" font-weight="700" fill="#000">assistant-service</text>
+<text x="780.0" y="90" text-anchor="middle" font-size="13" fill="#000">:8090</text>
+<line x1="780.0" y1="98" x2="780.0" y2="840" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+<rect x="923.3333333333334" y="52" width="160" height="46" rx="6" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1003.3333333333334" y="73" text-anchor="middle" font-size="15" font-weight="700" fill="#000">Groq</text>
+<text x="1003.3333333333334" y="90" text-anchor="middle" font-size="13" fill="#000">api.groq.com</text>
+<line x1="1003.3333333333334" y1="98" x2="1003.3333333333334" y2="840" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+<rect x="1146.6666666666667" y="52" width="160" height="46" rx="6" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1226.6666666666667" y="73" text-anchor="middle" font-size="15" font-weight="700" fill="#000">historique-service</text>
+<text x="1226.6666666666667" y="90" text-anchor="middle" font-size="13" fill="#000">:8082</text>
+<line x1="1226.6666666666667" y1="98" x2="1226.6666666666667" y2="840" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+<rect x="1370.0" y="52" width="160" height="46" rx="6" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1450.0" y="73" text-anchor="middle" font-size="15" font-weight="700" fill="#000">calcul-service</text>
+<text x="1450.0" y="90" text-anchor="middle" font-size="13" fill="#000">:8081 / :8083</text>
+<line x1="1450.0" y1="98" x2="1450.0" y2="840" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+<defs><marker id="a-rest" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f6feb"/></marker><marker id="a-https" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9480f"/></marker><marker id="a-mcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b8a3e"/></marker><marker id="a-grpc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7048e8"/></marker><marker id="a-eureka" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker><marker id="a-ret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker></defs>
+<line x1="110.0" y1="140" x2="333.33333333333337" y2="140" stroke="#1f6feb" stroke-width="2.2" marker-end="url(#a-rest)"/>
+<text x="221.66666666666669" y="133" text-anchor="middle" font-size="14" fill="#000">1. GET /assistant-service/chat?question=…</text>
+<line x1="333.33333333333337" y1="184" x2="556.6666666666667" y2="184" stroke="#6b7280" stroke-width="2.2" marker-end="url(#a-eureka)"/>
+<text x="445.00000000000006" y="177" text-anchor="middle" font-size="14" fill="#000">2. instances d&#x27;ASSISTANT-SERVICE ?</text>
+<line x1="333.33333333333337" y1="228" x2="780.0" y2="228" stroke="#1f6feb" stroke-width="2.2" marker-end="url(#a-rest)"/>
+<text x="556.6666666666667" y="221" text-anchor="middle" font-size="14" fill="#000">3. GET /chat (préfixe retiré)</text>
+<line x1="780.0" y1="272" x2="1003.3333333333334" y2="272" stroke="#d9480f" stroke-width="2.2" marker-end="url(#a-https)"/>
+<text x="891.6666666666667" y="265" text-anchor="middle" font-size="14" fill="#000">4. aller-retour n°1 : prompt + 7 outils</text>
+<line x1="1003.3333333333334" y1="316" x2="780.0" y2="316" stroke="#000000" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#a-ret)"/>
+<text x="891.6666666666667" y="309" text-anchor="middle" font-size="14" fill="#000">5. demande d&#x27;appel enregistrerOperation {somme,8,2}</text>
+<line x1="780.0" y1="360" x2="1226.6666666666667" y2="360" stroke="#2b8a3e" stroke-width="2.2" marker-end="url(#a-mcp)"/>
+<text x="1003.3333333333334" y="353" text-anchor="middle" font-size="14" fill="#000">6. tools/call enregistrerOperation (POST :8082/mcp)</text>
+<line x1="1226.6666666666667" y1="404" x2="556.6666666666667" y2="404" stroke="#6b7280" stroke-width="2.2" marker-end="url(#a-eureka)"/>
+<text x="891.6666666666667" y="397" text-anchor="middle" font-size="14" fill="#000">7. instances de CALCUL-SERVICE + métadonnée grpc.port</text>
+<line x1="1226.6666666666667" y1="448" x2="1450.0" y2="448" stroke="#7048e8" stroke-width="2.2" marker-end="url(#a-grpc)"/>
+<text x="1338.3333333333335" y="441" text-anchor="middle" font-size="14" fill="#000">8. gRPC calcul.Calcul/Calculer (somme, 8, 2)</text>
+<line x1="1450.0" y1="492" x2="1226.6666666666667" y2="492" stroke="#000000" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#a-ret)"/>
+<text x="1338.3333333333335" y="485" text-anchor="middle" font-size="14" fill="#000">9. résultat 10 (trace « gRPC somme 8,2 »)</text>
+<path d="M1226.6666666666667,528 h46 v22 h-46" fill="none" stroke="#1f6feb" stroke-width="2" marker-end="url(#a-rest)"/>
+<text x="1282.6666666666667" y="544" font-size="14" fill="#000">10. OperationService.ajouter → n°1</text>
+<line x1="1226.6666666666667" y1="580" x2="780.0" y2="580" stroke="#000000" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#a-ret)"/>
+<text x="1003.3333333333334" y="573" text-anchor="middle" font-size="14" fill="#000">11. « Operation n°1 enregistree : somme de 8 et 2 = 10.0 »</text>
+<line x1="780.0" y1="624" x2="1003.3333333333334" y2="624" stroke="#d9480f" stroke-width="2.2" marker-end="url(#a-https)"/>
+<text x="891.6666666666667" y="617" text-anchor="middle" font-size="14" fill="#000">12. aller-retour n°2 : résultat de l&#x27;outil</text>
+<line x1="1003.3333333333334" y1="668" x2="780.0" y2="668" stroke="#000000" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#a-ret)"/>
+<text x="891.6666666666667" y="661" text-anchor="middle" font-size="14" fill="#000">13. texte final rédigé</text>
+<line x1="780.0" y1="712" x2="333.33333333333337" y2="712" stroke="#000000" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#a-ret)"/>
+<text x="556.6666666666667" y="705" text-anchor="middle" font-size="14" fill="#000">14. réponse 200 (texte)</text>
+<line x1="333.33333333333337" y1="756" x2="110.0" y2="756" stroke="#000000" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#a-ret)"/>
+<text x="221.66666666666669" y="749" text-anchor="middle" font-size="14" fill="#000">15. réponse affichée dans « Responses »</text>
+<line x1="60" y1="866" x2="100" y2="866" stroke="#1f6feb" stroke-width="3"/>
+<text x="108" y="871" font-size="14" fill="#000">REST / HTTP</text>
+<line x1="270" y1="866" x2="310" y2="866" stroke="#d9480f" stroke-width="3"/>
+<text x="318" y="871" font-size="14" fill="#000">HTTPS (Groq)</text>
+<line x1="480" y1="866" x2="520" y2="866" stroke="#2b8a3e" stroke-width="3"/>
+<text x="528" y="871" font-size="14" fill="#000">MCP (JSON-RPC)</text>
+<line x1="690" y1="866" x2="730" y2="866" stroke="#7048e8" stroke-width="3"/>
+<text x="738" y="871" font-size="14" fill="#000">gRPC</text>
+<line x1="900" y1="866" x2="940" y2="866" stroke="#6b7280" stroke-width="3"/>
+<text x="948" y="871" font-size="14" fill="#000">Eureka</text>
+<line x1="1110" y1="866" x2="1150" y2="866" stroke="#000000" stroke-width="3" stroke-dasharray="6,4"/>
+<text x="1158" y="871" font-size="14" fill="#000">réponse</text>
+</svg>

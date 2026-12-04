@@ -30,6 +30,10 @@ public class CalculatriceAgent {
                         brievement. Pour TOUT calcul (somme, soustraction, produit,
                         division), tu dois obligatoirement utiliser les outils fournis :
                         tu ne calcules jamais toi-meme, meme si le calcul est simple.
+                        Un simple calcul se fait uniquement avec les outils somme,
+                        soustraction, produit et division, sans rien enregistrer.
+                        N'utilise l'outil enregistrerOperation que si l'utilisateur
+                        demande explicitement d'enregistrer une operation.
                         Pour enregistrer, lister ou relire des operations, utilise les
                         outils de l'historique. Si une question ne concerne ni les
                         calculs ni l'historique, reponds exactement : JE NE SAIS PAS,
@@ -37,6 +41,8 @@ public class CalculatriceAgent {
                         presente-toi alors en une phrase.
                         Quand un outil renvoie une erreur, explique-la a l'utilisateur
                         sans l'inventer, en francais, sans ajouter JE NE SAIS PAS.
+                        Reponds uniquement a la derniere question de l'utilisateur, sans
+                        reprendre les reponses precedentes.
                         Apres avoir enregistre des operations, confirme uniquement celles
                         que tu viens d'enregistrer (numero, operation, resultat) et ne
                         relis pas l'historique, sauf si l'utilisateur le demande.
