@@ -503,7 +503,7 @@ Référence : le PDF de l'énoncé (29 pages). Statut « Conforme » : exigence 
 | p. 22, D.6 | `AssistantController` : `GET /chat`, `GET /outils` | Conforme | [outils](screenshots/f1-1-outils.png), [Swagger](screenshots/swagger-gateway-assistant.png) |
 | p. 23, D.7 | Sept programmes démarrés, clé en variable d'environnement | Conforme | [4.1](#41-démarrage-des-sept-programmes-d7-eureka-et-version-de-lide), [assistant et MCP](screenshots/start-assistant-8090-mcp.png) |
 | p. 24, D.8 questions 1 à 10 | Réponse (Swagger UI) et trace (consoles) pour chaque question | Conforme, avec observation | [tableau de preuves](#42-d8--premier-dialogue-avec-lagent) ; réponses de LLM non déterministes, exécution sur `gpt-oss-20b` |
-| p. 25, questions D.1, D.2, D.4 | Réponses et expériences | Conforme | [4.3](#43-d2--six-fois-la-question-2-six-fois-la-question-5), [4.5](#45-d4--prompt-sans-la-phrase--tu-ne-calcules-jamais-toi-même), [§5 partie D](#partie-d) |
+| p. 25, questions D.1, D.2, D.4 | Réponses et expériences | Conforme | [4.3](#43-d2--six-fois-la-question-2-six-fois-la-question-5), [4.5](#45-d4--prompt-sans-la-phrase--tu-ne-calcules-jamais-toi-même-), [§5 partie D](#partie-d) |
 | p. 25, question D.3 | `conversation=autre`, réponse et explication | Conforme, avec observation | [4.4](#44-d3--question-9-avec-conversationautre) : `24` observé, `30` lors d'un essai antérieur |
 | p. 25, E.1 | Traces DEBUG : requête, demande d'outil, résultat, réponse ; retour à INFO | Conforme | [4.6](#46-e1--traces-debug-du-client-spring-ai) |
 | p. 25-26, questions E.1 et E.2 | Réponses | Conforme | [§5 partie E](#partie-e) |
