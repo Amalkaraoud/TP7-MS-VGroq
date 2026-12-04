@@ -19,7 +19,7 @@ Les microservices des TP4 à TP6 (Eureka, Config Server, passerelle, deux instan
 | B | `calcul-service` devient serveur MCP : 4 outils `@McpTool` (`somme`, `soustraction`, `produit`, `division`), limite `calcul.max-operande` relue à chaque appel | `calcul-service/pom.xml`, `calcul-service/.../tools/CalculTools.java` |
 | C | `historique-service` devient serveur MCP : 3 outils (`enregistrerOperation`, `listerOperations`, `lireOperation`) qui réutilisent `OperationService` et `CalculGrpcClient` (gRPC) | `historique-service/pom.xml`, `historique-service/.../tools/HistoriqueTools.java` |
 | D | Nouveau microservice `assistant-service` (port 8090) : `ChatClient` Spring AI relié à Groq (`openai/gpt-oss-120b`, modèle de repli `openai/gpt-oss-20b`), client MCP vers les deux serveurs, `ChatMemory`, API `GET /chat` et `GET /outils`, Swagger UI, inscription Eureka, client du Config Server | `assistant-service/` |
-| D | Garde de présentation de l'agent : `ReponseNettoyeur` supprime les doublons de texte, le « JE NE SAIS PAS » parasite et le raisonnement anglais éventuellement renvoyé par le modèle ; `CalculatriceAgent.repondre` relance la question si Groq renvoie un message vide après un appel d'outil | `assistant-service/.../agent/ReponseNettoyeur.java`, `CalculatriceAgent.java` |
+| D | Garde de présentation de l'agent : `ReponseNettoyeur` supprime les doublons de texte, le « JE NE SAIS PAS » parasite et le raisonnement anglais éventuellement renvoyé par le modèle ; `JournalOutils` note les outils réellement exécutés pendant une question ; si Groq renvoie un message vide, `CalculatriceAgent` ne relance le modèle que si aucun enregistrement n'a eu lieu, sinon il confirme les enregistrements faits d'après ce journal (jamais de second enregistrement) ; test `GardeReponseTest` | `assistant-service/.../agent/{ReponseNettoyeur,JournalOutils,CalculatriceAgent}.java`, `assistant-service/src/test/.../GardeReponseTest.java` |
 | F | Route `assistant-service` dans Swagger UI de la passerelle ; connexions MCP via la passerelle puis mode `STATELESS` | `gateway-service/src/main/resources/application.yml`, dépôt de configuration |
 
 Dépôt de configuration (`calculatrice-config-repo.zip`, avec son dossier `.git`) — commits du TP7 :
@@ -92,6 +92,14 @@ java -jar gateway-service/target/gateway-service-0.0.1-SNAPSHOT.jar
 | Swagger de l'agent | `http://localhost:8090/swagger-ui.html` | `GET /chat`, `GET /outils` |
 | Agent via la passerelle | `http://localhost:8888/assistant-service/chat?question=...` | réponse en français |
 
+### 3.6 Reproduire les résultats de la démonstration
+
+1. Décompresser `calculatrice-config-repo.zip` (configuration livrée, dernier commit `03672ed`) et démarrer les sept programmes comme en 3.3, avec `GROQ_API_KEY` définie.
+2. Modèle : la configuration publiée utilise `spring.ai.openai.chat.model=openai/gpt-oss-20b`. L'étape D.1 de l'énoncé recommande `openai/gpt-oss-120b` et cite `openai/gpt-oss-20b` comme modèle de remplacement lorsque le premier n'est pas disponible ; le quota quotidien gratuit de `gpt-oss-120b` étant épuisé le jour de l'exécution, la démonstration a été faite avec le second. Pour utiliser `gpt-oss-120b`, changer cette seule ligne dans `assistant-service.properties` (commit dans le dépôt de configuration) et redémarrer `assistant-service` (le modèle est lu au démarrage).
+3. Partir d'un état vide : redémarrer `historique-service` (historique en mémoire), attendre une trentaine de secondes (bail Eureka), puis redémarrer `assistant-service` (mémoire de conversation vide).
+4. Ouvrir Swagger UI de la passerelle (`http://localhost:8888/swagger-ui/index.html`, définition `assistant-service`), dérouler `GET /chat`, « Try it out », saisir la question, laisser `conversation=tp7`, « Execute », dans l'ordre de la section 4.2. `http/scenarios.http` contient les mêmes requêtes pour le client HTTP d'IntelliJ.
+5. Un LLM n'étant pas déterministe, la rédaction des réponses peut différer ; les appels d'outils et les traces attendus (colonne « Traces observées ») sont ceux à comparer. Les tests de la garde de réponse (`mvn test -pl assistant-service -Dtest=GardeReponseTest`) n'appellent pas Groq.
+
 ## 4. Démonstration
 
 Toutes les captures ont été prises sur la même installation : consoles et code dans IntelliJ IDEA 2026.3.0.1, pages web (Swagger UI, JSON du Config Server, tableau de bord Eureka) dans une fenêtre Edge privée, sans barre des tâches ni élément étranger. Les requêtes de D.8, D.3 et D.4 sont envoyées depuis **Swagger UI de la passerelle** (`http://localhost:8888/swagger-ui/index.html`, définition `assistant-service`, `GET /chat`, bouton « Try it out » puis « Execute ») : la zone « Responses » de chaque capture montre la requête `curl`, l'URL, le code HTTP et le corps de la réponse.
@@ -126,18 +134,18 @@ Requêtes : `GET /chat?question=...&conversation=tp7` depuis Swagger UI (« Try 
 
 | N° | Question | Réponse obtenue | Traces observées |
 |---|---|---|---|
-| 1 | Bonjour, que sais-tu faire ? | « Je suis un assistant de calculatrice capable de faire des opérations arithmétiques et de gérer un historique. » | `assistant-service` seulement, aucun outil appelé |
-| 2 | Combien font 8 plus 2 ? | `10` | `calcul-service:8083] MCP somme 8+2` |
-| 3 | Multiplie 6 par 7 | `42` | `calcul-service:8081] MCP produit 6*7` |
-| 4 | Divise 7 par 0 | `Erreur : Division par 0 impossible.` | `calcul-service:8083] MCP division 7/0` ; ligne `ERROR … Error calling tool … Division par 0 impossible` de Spring AI, sans exception remontée à l'utilisateur |
-| 5 | Enregistre dans l'historique la somme de 8 et 2 | `Operation n°1 enregistrée : 8 + 2 = 10.0.` | `historique-service] MCP enregistrerOperation somme 8 2`, `gRPC -> …:9091 : somme`, `calcul-service:8081] gRPC somme 8,2` |
-| 6 | Enregistre aussi le produit de 6 par 7, puis la division de 7 par 2 | Liste des opérations n° 1, 2 et 3 (texte écrit une seule fois) | exactement deux enregistrements : `enregistrerOperation produit 6 7` (gRPC vers 9093, `calcul-service:8083] gRPC produit 6,7`) puis `enregistrerOperation division 7 2` (gRPC vers 9091, `calcul-service:8081] gRPC division 7,2`), suivis d'un `listerOperations` |
-| 7 | Enregistre la racine de 9 | `Erreur : l'opérateur « racine » n'est pas reconnu. Les opérateurs autorisés sont : somme, soustraction, produit, division.` | `historique-service] MCP enregistrerOperation racine 9 0` ; aucune trace dans `calcul-service` |
-| 8 | Quelles opérations ai-je enregistrées ? | « Vous avez enregistré : » n° 1 (somme de 8 et 2 = 10.0), n° 2 (produit de 6 et 7 = 42.0), n° 3 (division de 7 et 2 = 3.5) | `historique-service] MCP listerOperations` |
-| 9 | Et maintenant, multiplie le résultat de la première par 3 | `30` (la mémoire de la conversation fournit le 10) | `calcul-service] MCP produit 10*3` ; aucun appel à `historique-service` pour la conversation `tp7` |
-| 10 | Quelle est la capitale de la Tunisie ? | `JE NE SAIS PAS` | aucun outil appelé |
+| 1 | Bonjour, que sais-tu faire ? | Présentation : opérations arithmétiques (somme, soustraction, produit, division) et gestion de l'historique | `assistant-service` seulement, aucun outil appelé |
+| 2 | Combien font 8 plus 2 ? | `8 + 2 = 10.` | `calcul-service:8081] MCP somme 8+2` |
+| 3 | Multiplie 6 par 7 | `6 × 7 = 42.` | `calcul-service:8083] MCP produit 6*7` |
+| 4 | Divise 7 par 0 | `Erreur : division par 0 impossible.` | `calcul-service:8081] MCP division 7/0` ; ligne `ERROR … Error calling tool … Division par 0 impossible` de Spring AI, sans exception remontée à l'utilisateur |
+| 5 | Enregistre dans l'historique la somme de 8 et 2 | `Operation n°1 enregistree : somme de 8 et 2 = 10.0.` | `historique-service] MCP enregistrerOperation somme 8 2`, `gRPC -> …:9091 : somme`, `calcul-service:8081] gRPC somme 8,2` |
+| 6 | Enregistre aussi le produit de 6 par 7, puis la division de 7 par 2 | `Operation n°2 enregistree : produit de 6 et 7 = 42.0` et `Operation n°3 enregistree : division de 7 et 2 = 3.5` | exactement deux appels successifs, sans autre appel d'outil : `enregistrerOperation produit 6 7` (gRPC vers 9093, `calcul-service:8083] gRPC produit 6,7`) puis `enregistrerOperation division 7 2` (gRPC vers 9091, `calcul-service:8081] gRPC division 7,2`) |
+| 7 | Enregistre la racine de 9 | `Erreur : l’opérateur « racine » n’est pas reconnu. Je ne peux enregistrer que les opérateurs : somme, soustraction, produit ou division.` | `historique-service] MCP enregistrerOperation racine 9 0` ; aucune trace dans `calcul-service` |
+| 8 | Quelles opérations ai-je enregistrées ? | « Voici les opérations enregistrées : » n° 1 (somme de 8 et 2 = 10.0), n° 2 (produit de 6 et 7 = 42.0), n° 3 (division de 7 et 2 = 3.5) | `historique-service] MCP listerOperations` |
+| 9 | Et maintenant, multiplie le résultat de la première par 3 | `30.` (la mémoire de la conversation fournit le 10) | `calcul-service:8083] MCP produit 10*3` ; aucun appel à `historique-service` pour la conversation `tp7` |
+| 10 | Quelle est la capitale de la Tunisie ? | `JE NE SAIS PAS.` | aucun outil appelé |
 
-Vérification de la question 6 : entre la question 5 et la question 7, la console d'`historique-service` contient exactement deux `enregistrerOperation` ; `GET /operations` renvoie les trois opérations (n° 1, 2, 3) et aucune de plus. Vérification de la question 7 : l'appel à `enregistrerOperation` avec l'opérateur `racine` est bien présent dans `historique-service` et l'erreur de l'outil est restituée à l'utilisateur.
+Question 6 : l'énoncé attend « opérations n° 2 (42) et n° 3 (3.5) enregistrées » ; la réponse confirme exactement ces deux opérations (et ne relit pas l'historique). Vérification : entre la question 5 et la question 7, la console d'`historique-service` contient exactement deux `enregistrerOperation` et aucun `listerOperations` ; `GET /operations` renvoie les trois opérations (n° 1, 2, 3) et aucune de plus. Question 8 : l'énoncé attend « liste des opérations 1, 2 et 3 » ; la réponse restitue ces trois opérations avec leurs opérateurs, opérandes et résultats, issues de `listerOperations`. Vérification de la question 7 : l'appel à `enregistrerOperation` avec l'opérateur `racine` est bien présent dans `historique-service` et l'erreur de l'outil est restituée à l'utilisateur.
 
 Les alternances 8081 / 8083 viennent de la passerelle (MCP, mode `STATELESS`) et du tour de rôle de `CalculGrpcClient` (gRPC).
 
@@ -187,11 +195,11 @@ Les alternances 8081 / 8083 viennent de la passerelle (MCP, mode `STATELESS`) et
 
 **Consoles de la même exécution.**
 
-Agent, questions 1 à 7 :
+Agent, début de la séquence :
 
 ![Console assistant-service, début](screenshots/d8-console-assistant-debut.png)
 
-Agent, fin de la séquence (questions 7 à 10 et conversation `autre`) :
+Agent, fin de la séquence (questions 6 à 10 et conversation `autre`) :
 
 ![Console assistant-service, fin](screenshots/d8-console-assistant-fin.png)
 
@@ -207,13 +215,17 @@ Agent, fin de la séquence (questions 7 à 10 et conversation `autre`) :
 
 ### 4.3 D.2 — Six fois la question 2, six fois la question 5
 
-Avec la configuration d'origine de l'étape D.4 (adresses MCP écrites en dur, `localhost:8081`), toutes les traces MCP `somme` d'une série de six questions 2 arrivent dans la console de l'instance 8081 (sept lignes `MCP somme 8+2` : les six requêtes plus une de la séquence précédente) ; l'instance 8083 n'en reçoit aucune. Ces deux captures datent de cette configuration, avant l'ajout de la passerelle (F.2).
+**Adresses MCP en dur (configuration de l'étape D.4), version finale du code.** L'essai a été fait sur une copie temporaire du dépôt de configuration (un commit en plus, qui remet `connections.calcul.url=http://localhost:8081` et `connections.historique.url=http://localhost:8082`, sans `endpoint`). Le dépôt de livraison a été mis de côté, la copie servie par `config-service` (version `060bf46` visible dans la première capture), `config-service` et `assistant-service` redémarrés, consoles de `calcul-service` effacées, puis six questions 2 (`Combien font 8 plus 2 ?`) et six questions 5 (`Enregistre dans l'historique la somme de 8 et 2`) envoyées par « Try it out », une conversation distincte par question. Ensuite la copie a été supprimée, le dépôt de livraison (`03672ed`) remis en place (identique au contenu de `calculatrice-config-repo.zip`), `config-service` et `assistant-service` relancés, et la séquence D.8 de la section 4.2 rejouée sur cette configuration.
+
+![D.2, configuration servie pendant l'essai](screenshots/d2-direct-config-essai.png)
+
+Résultat : les six traces `MCP somme 8+2` sont toutes dans la console de l'instance 8081 ; l'instance 8083 n'en a aucune. Les six traces `gRPC somme 8,2` se partagent à égalité (trois sur 8081, trois sur 8083).
 
 ![D.2, calcul-service 8081, adresses en dur](screenshots/d2-direct-console-calcul-8081.png)
 
 ![D.2, calcul-service 8083, adresses en dur](screenshots/d2-direct-console-calcul-8083.png)
 
-Série rejouée avec la configuration finale (passerelle, `STATELESS`), consoles de `calcul-service` effacées au départ : six questions 2 (`Combien font 8 plus 2 ?`, une conversation distincte par question) puis six questions 5 (`Enregistre dans l'historique la somme de 8 et 2`, une conversation distincte par question), toutes envoyées par « Try it out ». Résultat dans chaque console : trois traces `MCP somme 8+2` (questions 2) puis trois traces `gRPC somme 8,2` (questions 5). Les opérations n° 4 à 9 ont été enregistrées par les six questions 5.
+**Avec la passerelle (configuration finale).** Même série, consoles effacées : trois traces `MCP somme 8+2` puis trois traces `gRPC somme 8,2` sur chaque instance.
 
 ![D.2, calcul-service 8081, passerelle](screenshots/d2-passerelle-console-calcul-8081.png)
 
@@ -221,7 +233,7 @@ Série rejouée avec la configuration finale (passerelle, `STATELESS`), consoles
 
 ### 4.4 D.3 — Question 9 avec `conversation=autre`
 
-Requête : `GET /chat?question=Et maintenant, multiplie le résultat de la première par 3&conversation=autre`. Réponse obtenue : `30`. Traces : `MCP lireOperation 1` dans `historique-service` (dernière ligne de sa console ci-dessus), puis `MCP produit 10*3` dans `calcul-service`, et `(autre) reponse : 30` dans la console de l'agent. La mémoire de `tp7` n'est pas utilisée : le modèle est allé chercher l'opération n° 1 dans l'historique (voir la réponse D.3).
+Requête : `GET /chat?question=Et maintenant, multiplie le résultat de la première par 3&conversation=autre`. Réponse obtenue : `30`. Traces : `MCP lireOperation 1` dans `historique-service` (dernière ligne de sa console de la section 4.2), puis `MCP produit 10*3` dans `calcul-service`, et `(autre) reponse : 30` dans la console de l'agent. La mémoire de `tp7` n'est pas utilisée : le modèle est allé chercher l'opération n° 1 dans l'historique (voir la réponse D.3).
 
 ![D.3, conversation autre](screenshots/d3-conversation-autre.png)
 
@@ -231,7 +243,7 @@ Requête : `GET /chat?question=Et maintenant, multiplie le résultat de la premi
 
 ![D.4, prompt sans la phrase](screenshots/d4-prompt-sans-phrase.png)
 
-2. `assistant-service` relancé, consoles de `calcul-service` effacées, puis question 2 (`Combien font 8 plus 2 ?`) envoyée par « Try it out » : réponse `10`.
+2. (Cet essai a précédé l'ajout du journal des outils ; il porte uniquement sur le prompt.) `assistant-service` relancé, consoles de `calcul-service` effacées, puis question 2 (`Combien font 8 plus 2 ?`) envoyée par « Try it out » : réponse `10`.
 
 ![D.4, question 2 sans la phrase](screenshots/d4-q2-sans-phrase.png)
 
@@ -356,8 +368,8 @@ cb97798 Configuration d'assistant-service
 
 ### Partie D
 
-- **D.1.** Question 5 : Swagger UI → passerelle (Eureka : instances d'`ASSISTANT-SERVICE`) → `assistant-service` → HTTPS vers Groq (demande d'appel `enregistrerOperation`) → `tools/call` MCP (`POST :8082/mcp`) → `historique-service` → consultation d'Eureka (instances de `calcul-service`, métadonnée `grpc.port`) → gRPC vers `calcul-service` (trace dans la console) → `OperationService` → réponse remontant jusqu'à Groq, puis à Swagger UI. La question 6 nécessite au moins 3 requêtes vers Groq : une par appel d'outil (deux enregistrements successifs) plus une pour la réponse finale ; le modèle peut en ajouter, comme dans l'exécution présentée où il a relu l'historique (`listerOperations`) avant de répondre.
-- **D.2.** Avec la configuration D.4 (adresse MCP écrite en dur, `localhost:8081`), les traces MCP `somme` n'apparaissent que dans la console de l'instance 8081 : le client MCP ne consulte pas Eureka (captures « adresses en dur », section 4.3). Les traces gRPC (six questions 5) alternent entre 8081 et 8083 : `CalculGrpcClient` interroge Eureka et applique un tour de rôle (trois traces `gRPC somme 8,2` par instance, section 4.3). Le TP6 (D.4) montrait déjà cette alternance ; la différence tient à `assistant-service.properties` (adresses fixes) face à `CalculGrpcClient` (découverte dynamique). Une fois les connexions MCP passées par la passerelle (F.2), les traces MCP alternent à leur tour (trois par instance).
+- **D.1.** Question 5 : Swagger UI → passerelle (Eureka : instances d'`ASSISTANT-SERVICE`) → `assistant-service` → HTTPS vers Groq (demande d'appel `enregistrerOperation`) → `tools/call` MCP (`POST :8082/mcp`) → `historique-service` → consultation d'Eureka (instances de `calcul-service`, métadonnée `grpc.port`) → gRPC vers `calcul-service` (trace dans la console) → `OperationService` → réponse remontant jusqu'à Groq, puis à Swagger UI. La question 6 nécessite au moins 3 requêtes vers Groq : une par appel d'outil (deux enregistrements successifs) plus une pour la réponse finale ; le modèle peut en ajouter (par exemple relire l'historique avant de répondre, ce que le prompt lui interdit désormais après un enregistrement).
+- **D.2.** Avec la configuration D.4 (adresse MCP écrite en dur, `localhost:8081`), les traces MCP `somme` n'apparaissent que dans la console de l'instance 8081 : le client MCP ne consulte pas Eureka (captures « adresses en dur », section 4.3). Les traces gRPC (six questions 5) alternent entre 8081 et 8083 : `CalculGrpcClient` interroge Eureka et applique un tour de rôle (trois traces `gRPC somme 8,2` par instance, section 4.3, rejouées avec le code final). Le TP6 (D.4) montrait déjà cette alternance ; la différence tient à `assistant-service.properties` (adresses fixes) face à `CalculGrpcClient` (découverte dynamique). Une fois les connexions MCP passées par la passerelle (F.2), les traces MCP alternent à leur tour (trois par instance).
 - **D.3.** Observé avec `conversation=autre` : l'agent répond quand même **30**, mais pas grâce à une mémoire partagée. Sa mémoire est indexée par `conversationId` et la conversation `autre` est vide ; le modèle a donc cherché « la première » dans l'historique avec l'outil `lireOperation` (trace `MCP lireOperation 1` dans la console d'`historique-service`, puis `MCP produit 10*3` dans `calcul-service`). La réponse n'est correcte ici que parce que l'historique contenait déjà l'opération n° 1 (8 + 2) ; sans opération enregistrée, l'agent n'aurait aucun moyen de retrouver ce « 10 ». Pour que la mémoire survive à un redémarrage d'`assistant-service`, il faut un `ChatMemoryRepository` persistant (JDBC par exemple) à la place de la mémoire vive.
 - **D.4.** Expérience réalisée (section 4.5) : sans la phrase, avec `gpt-oss-20b`, la question 2 donne toujours `10` **avec** la trace `MCP somme 8+2` dans `calcul-service`. Les outils sont donc toujours appelés ici : le reste du prompt (« tu dois obligatoirement utiliser les outils ») et les descriptions d'outils suffisent pour ce modèle sur un calcul aussi simple. Un seul essai ne prouve pas que le modèle n'y renoncera jamais : la phrase ne garantit pas l'appel (c'est le modèle qui décide) mais en réduit le risque, notamment pour des calculs triviaux, et c'est le prompt système qui impose le passage par les microservices. La phrase a été remise (prompt final vérifié).
 
