@@ -3,6 +3,7 @@ package com.exemple.assistant.agent;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +29,9 @@ public class CalculatriceAgent {
                         Quand un outil renvoie une erreur, explique-la a l'utilisateur
                         sans l'inventer.
                         """)
+                // gpt-oss renvoie son raisonnement (reasoning_content). Par defaut Spring AI le rejoue
+                // dans le message assistant du tour suivant, et Groq refuse ce champ (400). On desactive le rejeu.
+                .defaultOptions(OpenAiChatOptions.builder().replayReasoningContent(false))
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .defaultToolCallbacks(outils)
                 .build();
