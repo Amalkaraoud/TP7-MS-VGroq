@@ -225,7 +225,7 @@ Résultat : les six traces `MCP somme 8+2` sont toutes dans la console de l'inst
 
 ![D.2, calcul-service 8083, adresses en dur](screenshots/d2-direct-console-calcul-8083.png)
 
-**Avec la passerelle (configuration finale).** Même série, consoles effacées : trois traces `MCP somme 8+2` puis trois traces `gRPC somme 8,2` sur chaque instance.
+**Avec la passerelle (configuration finale).** Même série, consoles effacées (captures prises avant l'ajout du journal des outils à l'agent, qui ne change ni les appels MCP ni gRPC) : trois traces `MCP somme 8+2` puis trois traces `gRPC somme 8,2` sur chaque instance.
 
 ![D.2, calcul-service 8081, passerelle](screenshots/d2-passerelle-console-calcul-8081.png)
 
