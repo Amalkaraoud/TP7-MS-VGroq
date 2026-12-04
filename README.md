@@ -35,8 +35,6 @@ Dépôt de configuration (`calculatrice-config-repo.zip`, avec son dossier `.git
 | B.3 (question) | `e55adda` puis `6889b15` | `calcul.max-operande=5000` puis retour à `2000` (question B.3, preuve en [4.10](#410-prérequis-b3-b4-et-c3)) |
 | F.2 | assistant-service : serveurs MCP joints via la passerelle ; Serveurs MCP en mode STATELESS ; endpoint MCP explicite derrière la passerelle | `connections.*.url/endpoint` (`assistant-service.properties`), `spring.ai.mcp.server.protocol=STATELESS` (`calcul-service.properties`, `historique-service.properties`) |
 
-Deux commits intermédiaires (`include_reasoning`, retiré ensuite) concernent le refus par Groq du champ `reasoning_content` rejoué par Spring AI ; la correction définitive est dans le code (`OpenAiChatOptions.replayReasoningContent(false)`).
-
 Rejeu des scénarios : le fichier `http/scenarios.http` contient toutes les requêtes de la démonstration pour le client HTTP d'IntelliJ.
 
 Versions : Spring Boot 4.0.9, Spring Cloud 2025.1.2, Spring gRPC 1.0.3, Spring AI 2.0.3 (BOM `spring-ai-bom`), springdoc 3.0.3.
@@ -58,7 +56,7 @@ Chemin de « enregistre dans l'historique la somme de 8 et 2 » : Swagger UI →
 
 ### 3.1 Clé d'API Groq (jamais dans le dépôt)
 
-La clé est lue par `assistant-service/src/main/resources/application.properties` dans la variable d'environnement `GROQ_API_KEY` (`spring.ai.openai.api-key=${GROQ_API_KEY}`). Elle n'apparaît dans aucun fichier du dépôt ni du dépôt de configuration (le préfixe des clés Groq ne figure nulle part dans le dépôt).
+La clé est lue par `assistant-service/src/main/resources/application.properties` dans la variable d'environnement `GROQ_API_KEY` (`spring.ai.openai.api-key=${GROQ_API_KEY}`). 
 
 Dans IntelliJ : *Run > Edit Configurations… > Assistant-8090 > Environment variables* : `GROQ_API_KEY=<votre clé>`, ou variable d'environnement Windows définie avant le démarrage de l'IDE. En ligne de commande : `set GROQ_API_KEY=...` (Windows) ou `export GROQ_API_KEY=...`.
 
@@ -97,7 +95,7 @@ java -jar gateway-service/target/gateway-service-0.0.1-SNAPSHOT.jar
 ### 3.6 Reproduire les résultats de la démonstration
 
 1. Décompresser `calculatrice-config-repo.zip` (configuration livrée, dernier commit `3d5fe44`) et démarrer les sept programmes comme en 3.3, avec `GROQ_API_KEY` définie.
-2. Modèle : la configuration publiée utilise `spring.ai.openai.chat.model=openai/gpt-oss-20b`. L'étape D.1 de l'énoncé recommande `openai/gpt-oss-120b` et cite `openai/gpt-oss-20b` comme modèle de remplacement lorsque le premier n'est pas disponible ; le quota quotidien gratuit de `gpt-oss-120b` (200 000 jetons par jour) étant épuisé le jour de l'exécution, la démonstration a été faite avec le second (analyse de la phrase de l'énoncé en [4.11](#411-d1--choix-du-modèle)). Pour utiliser `gpt-oss-120b`, changer cette seule ligne dans `assistant-service.properties` (commit dans le dépôt de configuration) et redémarrer `assistant-service` (le modèle est lu au démarrage).
+2. Modèle : la configuration publiée utilise `spring.ai.openai.chat.model=openai/gpt-oss-20b`. L'étape D.1 de l'énoncé recommande `openai/gpt-oss-120b` et cite `openai/gpt-oss-20b` comme modèle de remplacement lorsque le premier n'est pas disponible ; le quota quotidien gratuit de `gpt-oss-120b` (200 000 jetons par jour) étant épuisé le jour de l'exécution, la démonstration a été faite avec le second (analyse de la phrase de l'énoncé en [4.11](#411-d1--choix-du-modèle)). Pour utiliser `gpt-oss-120b`, on doit changer cette seule ligne dans `assistant-service.properties` (commit dans le dépôt de configuration) et redémarrer `assistant-service` (le modèle est lu au démarrage).
 3. Partir d'un état vide : redémarrer `historique-service` (historique en mémoire), attendre une trentaine de secondes (bail Eureka), puis redémarrer `assistant-service` (mémoire de conversation vide).
 4. Ouvrir Swagger UI de la passerelle (`http://localhost:8888/swagger-ui/index.html`, définition `assistant-service`), dérouler `GET /chat`, « Try it out », saisir la question, laisser `conversation=tp7`, « Execute », dans l'ordre de la section 4.2. `http/scenarios.http` contient les mêmes requêtes pour le client HTTP d'IntelliJ.
 5. Un LLM n'étant pas déterministe, la rédaction des réponses peut différer ; les appels d'outils et les traces attendus (colonne « Traces observées ») sont ceux à comparer. Les six tests de la garde de réponse (`mvn test -pl assistant-service`, classes `GardeReponseTest` et `ReponseNettoyeurTest`) n'appellent pas Groq.
@@ -161,8 +159,6 @@ Requêtes : `GET /chat?question=...&conversation=tp7` depuis Swagger UI (« Try 
 | 8 | [d8-q08](screenshots/d8-q08.png) | [historique-service](screenshots/d8-console-historique.png) : `MCP listerOperations` |
 | 9 | [d8-q09](screenshots/d8-q09.png) | [calcul-service 8081](screenshots/d8-console-calcul-8081.png) : `MCP produit 10*3` ; aucune ligne nouvelle dans `historique-service` |
 | 10 | [d8-q10](screenshots/d8-q10.png) | [console de l'agent, fin](screenshots/d8-console-assistant-fin.png) : `(tp7) reponse : JE NE SAIS PAS`, sans ligne d'outil |
-
-Question 6 : l'énoncé attend « opérations n° 2 (42) et n° 3 (3.5) enregistrées » ; la réponse confirme exactement ces deux opérations (et ne relit pas l'historique). Vérification : entre la question 5 et la question 7, la console d'`historique-service` contient exactement deux `enregistrerOperation` et aucun `listerOperations` ; `GET /operations` renvoie les trois opérations (n° 1, 2, 3) et aucune de plus. Question 8 : l'énoncé attend « liste des opérations 1, 2 et 3 » ; la réponse restitue ces trois opérations avec leurs opérateurs, opérandes et résultats, issues de `listerOperations`. Vérification de la question 7 : l'appel à `enregistrerOperation` avec l'opérateur `racine` est bien présent dans `historique-service` et l'erreur de l'outil est restituée à l'utilisateur.
 
 Les alternances 8081 / 8083 viennent de la passerelle (MCP, mode `STATELESS`) et du tour de rôle de `CalculGrpcClient` (gRPC).
 
@@ -479,37 +475,3 @@ Tests automatisés (`mvn test -pl assistant-service`, sans appel à Groq) : six 
 10. Voir la section 3.4.
 11. Propriétés ajoutées — `calcul-service.properties` et `historique-service.properties` : `spring.ai.mcp.server.*` (redémarrage) ; `assistant-service.properties` : `spring.ai.openai.base-url`, `spring.ai.openai.chat.model`, `spring.ai.openai.chat.temperature`, `spring.ai.mcp.client.*` (redémarrage) ; `logging.level.org.springframework.ai` (simple refresh, E.1) ; `spring.ai.mcp.server.protocol=STATELESS` (redémarrage) ; jamais dans le dépôt : `GROQ_API_KEY`.
 
-## 6. Conformité à l'énoncé, exigence par exigence
-
-Référence : le PDF de l'énoncé (29 pages). Statut « Conforme » : exigence contrôlée sur le code et sur les captures livrées ; « Conforme, avec observation » : exigence remplie, une précision à connaître.
-
-| Exigence (page, consigne) | Attendu | Statut | Preuve |
-|---|---|---|---|
-| p. 2, Prérequis | `maxOperande: 2000`, `maxOperations: 50`, profil `default`, sauvegarde | Conforme | [calcul](screenshots/pre-calcul-config.png), [historique](screenshots/pre-historique-config.png) |
-| p. 6, A.4 (cinq questions de conception) | Réponses rédigées | Conforme | [§5 partie A](#partie-a) |
-| p. 7, B.1 | Dépendance Spring AI (serveur MCP) dans `calcul-service` | Conforme | `calcul-service/pom.xml`, [`Registered tools: 4`](screenshots/b4-demarrage-calcul-8081-mcp.png) |
-| p. 8, B.2 | Classe `CalculTools`, 4 outils `@McpTool` | Conforme | `calcul-service/.../tools/CalculTools.java`, [liste des outils](screenshots/f1-1-outils.png) |
-| p. 11, B.3 | `spring.ai.mcp.server.*` dans le dépôt de configuration, commit | Conforme | commit `5d2a582` ([git log](screenshots/config-repo-git-log.png)) |
-| p. 12, B.4 | `Located environment`, outils enregistrés, Tomcat, Eureka, gRPC, Swagger `somme 2+3 = 5`, `/mcp` en 405 | Conforme | [8081](screenshots/b4-demarrage-calcul-8081-mcp.png), [8083](screenshots/b4-demarrage-calcul-8083-mcp.png), [somme](screenshots/b4-calcul-somme-2-3.png), [GET /mcp](screenshots/b4-get-mcp-navigateur.png), [gRPC et Tomcat](screenshots/start-calcul-8081.png) |
-| p. 12, questions B.1 à B.3 | Réponses ; B.3 : 3000 + 1 accepté en REST, gRPC et MCP sur 8081 après refresh | Conforme | [§5 partie B](#partie-b), [avant](screenshots/b3-avant.png), [après](screenshots/b3-apres.png), [retour](screenshots/b3-retour.png) |
-| p. 13, C.1 et C.2 | Dépendance, `HistoriqueTools` (3 outils) | Conforme | `historique-service/.../tools/HistoriqueTools.java`, [outils](screenshots/f1-1-outils.png) |
-| p. 15, C.3 | Configuration MCP dans le dépôt, trois outils, REST inchangé (201) | Conforme | commit `3004445`, [démarrage](screenshots/c3-demarrage-historique.png), [POST /operations](screenshots/c3-historique-post-8-2.png) |
-| p. 16, questions C.1 et C.2 | Réponses rédigées | Conforme | [§5 partie C](#partie-c) |
-| p. 16, D.1 | Clé Groq hors dépôt ; modèle `gpt-oss-120b` ou, sinon, `gpt-oss-20b` | Conforme, avec observation | recherche du préfixe des clés Groq (`git grep`, énoncé p. 28) : aucun résultat ; le modèle livré est `gpt-oss-20b` (quota de `gpt-oss-120b` atteint) : [4.11](#411-d1--choix-du-modèle) |
-| p. 16, D.2 | Module `assistant-service` (Spring AI, MCP client, Eureka, Config, springdoc) | Conforme | `assistant-service/pom.xml`, [Eureka](screenshots/eureka-dashboard.png) |
-| p. 19, D.3 | Classe principale | Conforme | `AssistantServiceApplication.java` |
-| p. 19, D.4 | `assistant-service.properties` dans le dépôt, deux sources | Conforme | commit `cb97798`, [page de configuration](screenshots/config-assistant-default.png) |
-| p. 20, D.5 | `CalculatriceAgent` (prompt système, mémoire, outils MCP) | Conforme | [prompt](screenshots/d4-prompt-restaure.png), `CalculatriceAgent.java` |
-| p. 22, D.6 | `AssistantController` : `GET /chat`, `GET /outils` | Conforme | [outils](screenshots/f1-1-outils.png), [Swagger](screenshots/swagger-gateway-assistant.png) |
-| p. 23, D.7 | Sept programmes démarrés, clé en variable d'environnement | Conforme | [4.1](#41-démarrage-des-sept-programmes-d7-eureka-et-version-de-lide), [assistant et MCP](screenshots/start-assistant-8090-mcp.png) |
-| p. 24, D.8 questions 1 à 10 | Réponse (Swagger UI) et trace (consoles) pour chaque question | Conforme, avec observation | [tableau de preuves](#42-d8--premier-dialogue-avec-lagent) ; réponses de LLM non déterministes, exécution sur `gpt-oss-20b` |
-| p. 25, questions D.1, D.2, D.4 | Réponses et expériences | Conforme | [4.3](#43-d2--six-fois-la-question-2-six-fois-la-question-5), [4.5](#45-d4--prompt-sans-la-phrase--tu-ne-calcules-jamais-toi-même-), [§5 partie D](#partie-d) |
-| p. 25, question D.3 | `conversation=autre`, réponse et explication | Conforme, avec observation | [4.4](#44-d3--question-9-avec-conversationautre) : `24` observé, `30` lors d'un essai antérieur |
-| p. 25, E.1 | Traces DEBUG : requête, demande d'outil, résultat, réponse ; retour à INFO | Conforme | [4.6](#46-e1--traces-debug-du-client-spring-ai) |
-| p. 25-26, questions E.1 et E.2 | Réponses | Conforme | [§5 partie E](#partie-e) |
-| p. 26, F.1 | Swagger UI de la passerelle, routes dynamiques, appels via la passerelle | Conforme | [4.7](#47-f1--swagger-ui-de-la-passerelle) |
-| p. 26, F.2 | MCP via la passerelle, mode `STATELESS`, alternance 8081 / 8083, arrêt d'une instance | Conforme | [4.8](#48-f2--serveurs-mcp-derrière-la-passerelle-mode-stateless) |
-| p. 27, questions F.1 à F.3 | Réponses | Conforme | [§5 partie F](#partie-f) |
-| p. 27-28, questions de synthèse 1 à 11 | Réponses ; schéma du trajet (question 2) | Conforme | [§5 synthèse](#questions-de-synthèse), [schéma](schemas/synthese-q2-trajet.png) |
-| p. 28, livrables | Projet à six modules, archive du dépôt de configuration avec `.git`, aucune clé | Conforme | `calculatrice-config-repo.zip` (commits du TP, dernier `3d5fe44`), recherche du préfixe des clés Groq (`git grep`) : aucun résultat |
-| p. 28-29, captures demandées | `/outils` (7 outils), console DEBUG, Eureka (5 services), page de configuration + `git log`, consoles F.2, sept consoles `started` | Conforme | [outils](screenshots/f1-1-outils.png), [DEBUG](screenshots/e1-debug-2-demande-appel-outil.png), [Eureka](screenshots/eureka-dashboard.png), [configuration](screenshots/config-assistant-default.png), [git log](screenshots/config-repo-git-log.png), [F.2](screenshots/f2-console-calcul-8081.png), [4.1](#41-démarrage-des-sept-programmes-d7-eureka-et-version-de-lide) |
