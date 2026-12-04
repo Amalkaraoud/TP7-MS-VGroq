@@ -23,6 +23,7 @@
         <module>calcul-service</module>
         <module>historique-service</module>
         <module>gateway-service</module>
+        <module>assistant-service</module>
     </modules>
 
 </project>

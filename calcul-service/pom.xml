@@ -35,6 +35,8 @@
 		     (les memes que celles fixees par le BOM Spring gRPC) -->
 		<protobuf.version>4.33.4</protobuf.version>
 		<grpc.version>1.77.1</grpc.version>
+			<!-- TP7 : ligne Spring AI compatible avec Spring Boot 4 -->
+		<spring-ai.version>2.0.3</spring-ai.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -85,6 +87,11 @@
 			<groupId>io.grpc</groupId>
 			<artifactId>grpc-services</artifactId>
 		</dependency>
+		<!-- TP7 : serveur MCP sur Spring MVC : point d'entree POST /mcp + @McpTool -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
+		</dependency>
 	</dependencies>
 
 	<dependencyManagement>
@@ -101,6 +108,14 @@
 				<groupId>org.springframework.grpc</groupId>
 				<artifactId>spring-grpc-dependencies</artifactId>
 				<version>${spring-grpc.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<!-- TP7 : BOM Spring AI -->
+			<dependency>
+				<groupId>org.springframework.ai</groupId>
+				<artifactId>spring-ai-bom</artifactId>
+				<version>${spring-ai.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>

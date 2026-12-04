@@ -10,9 +10,9 @@ spring:
         webflux:
           discovery:
             locator:
-              # Une route par service présent dans l'annuaire de manière dynamique[cite: 27]
+              # Une route par service présent dans l'annuaire de manière dynamique
               enabled: true
-              # Noms Eureka en majuscules; acceptés en minuscules dans l'URI[cite: 27]
+              # Noms Eureka en majuscules; acceptés en minuscules dans l'URI
               lower-case-service-id: true
 
 eureka:
@@ -35,7 +35,7 @@ management:
       exposure:
         include: gateway
 
-# Swagger UI de la passerelle en configuration dynamique[cite: 27]
+# Swagger UI de la passerelle en configuration dynamique
 springdoc:
   swagger-ui:
     urls:
@@ -43,3 +43,5 @@ springdoc:
         url: /calcul-service/v3/api-docs
       - name: historique-service
         url: /historique-service/v3/api-docs
+      - name: assistant-service
+        url: /assistant-service/v3/api-docs
