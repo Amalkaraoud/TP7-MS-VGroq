@@ -48,7 +48,7 @@ Chemin de « enregistre dans l'historique la somme de 8 et 2 » : Swagger UI →
 
 ### 3.1 Clé d'API Groq (jamais dans le dépôt)
 
-La clé est lue par `assistant-service/src/main/resources/application.properties` dans la variable d'environnement `GROQ_API_KEY` (`spring.ai.openai.api-key=${GROQ_API_KEY}`). Elle n'apparaît dans aucun fichier du dépôt ni du dépôt de configuration (`git grep gsk_` ne retourne rien).
+La clé est lue par `assistant-service/src/main/resources/application.properties` dans la variable d'environnement `GROQ_API_KEY` (`spring.ai.openai.api-key=${GROQ_API_KEY}`). Elle n'apparaît dans aucun fichier du dépôt ni du dépôt de configuration (le préfixe des clés Groq ne figure nulle part dans le dépôt).
 
 Dans IntelliJ : *Run > Edit Configurations… > Assistant-8090 > Environment variables* : `GROQ_API_KEY=<votre clé>`, ou variable d'environnement Windows définie avant le démarrage de l'IDE. En ligne de commande : `set GROQ_API_KEY=...` (Windows) ou `export GROQ_API_KEY=...`.
 
