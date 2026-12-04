@@ -2,6 +2,7 @@ package com.exemple.assistant.agent;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.tool.ToolCallbackProvider;
@@ -25,14 +26,18 @@ public class CalculatriceAgent {
                         tu ne calcules jamais toi-meme, meme si le calcul est simple.
                         Pour enregistrer, lister ou relire des operations, utilise les
                         outils de l'historique. Si une question ne concerne ni les
-                        calculs ni l'historique, reponds exactement : JE NE SAIS PAS.
+                        calculs ni l'historique, reponds exactement : JE NE SAIS PAS,
+                        sauf pour une salutation ou une question sur tes capacites :
+                        presente-toi alors en une phrase.
                         Quand un outil renvoie une erreur, explique-la a l'utilisateur
                         sans l'inventer.
                         """)
                 // gpt-oss renvoie son raisonnement (reasoning_content). Par defaut Spring AI le rejoue
                 // dans le message assistant du tour suivant, et Groq refuse ce champ (400). On desactive le rejeu.
                 .defaultOptions(OpenAiChatOptions.builder().replayReasoningContent(false))
-                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+                // Partie E : SimpleLoggerAdvisor journalise (niveau DEBUG) chaque requete envoyee au modele
+                // et chaque reponse (demandes d'appel d'outil comprises)
+                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build(), new SimpleLoggerAdvisor())
                 .defaultToolCallbacks(outils)
                 .build();
     }

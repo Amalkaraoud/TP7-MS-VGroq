@@ -37,7 +37,9 @@ public class HistoriqueTools {
     @McpTool(name = "enregistrerOperation",
             description = "Enregistre une operation dans l'historique de la calculatrice : "
                     + "calcule le resultat puis le conserve avec un numero. "
-                    + "Operateurs acceptes : somme, soustraction, produit, division.")
+                    + "Operateurs acceptes : somme, soustraction, produit, division. "
+                    + "Pour tout autre operateur demande par l'utilisateur, appelle quand meme "
+                    + "cet outil : il renvoie le message d'erreur a expliquer.")
     public String enregistrerOperation(
             @McpToolParam(description = "Operateur : somme, soustraction, produit ou division",
                     required = true) String operateur,
