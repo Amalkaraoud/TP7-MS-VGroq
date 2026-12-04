@@ -30,7 +30,7 @@ public class CalculatriceAgent {
                         sauf pour une salutation ou une question sur tes capacites :
                         presente-toi alors en une phrase.
                         Quand un outil renvoie une erreur, explique-la a l'utilisateur
-                        sans l'inventer.
+                        sans l'inventer, en francais, sans ajouter JE NE SAIS PAS.
                         """)
                 // gpt-oss renvoie son raisonnement (reasoning_content). Par defaut Spring AI le rejoue
                 // dans le message assistant du tour suivant, et Groq refuse ce champ (400). On desactive le rejeu.
@@ -44,8 +44,20 @@ public class CalculatriceAgent {
 
     // Une question dans une conversation donnee : meme id = le LLM "se souvient".
     public String repondre(String conversationId, String question) {
+        String brut = poser(conversationId, question);
+        // gpt-oss s'arrete parfois apres un premier appel d'outil avec un message vide : on relance dans la
+        // meme conversation (la memoire contient les appels deja faits) pour terminer la demande.
+        for (int essai = 0; essai < 2 && (brut == null || brut.isBlank()); essai++) {
+            brut = poser(conversationId, "Ta reponse precedente etait vide. Termine la demande precedente : "
+                    + "appelle les outils qui manquent sans refaire ceux deja executes, puis reponds.");
+        }
+        // Garde-fou de presentation : doublons, « JE NE SAIS PAS » parasite, raisonnement en anglais
+        return ReponseNettoyeur.nettoyer(brut);
+    }
+
+    private String poser(String conversationId, String message) {
         return chatClient.prompt()
-                .user(question)
+                .user(message)
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .call()
                 .content();
