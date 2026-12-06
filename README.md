@@ -1,3 +1,19 @@
+# TP7 · MCP assistant with Groq
+
+Graduate Spring AI lab integrating Groq with MCP tools and testing assistant response safeguards.
+
+## Portfolio overview
+
+**Problem.** Connect a natural-language assistant to calculator and history services and handle empty provider responses around writes.
+
+**Implementation.** Spring AI connects Groq to MCP tools for calculation and history. The assistant records tool calls to inform its response handling.
+
+**Evidence and scope.** The repository includes Java tests for response handling and a report with local scenario evidence. Provider behavior depends on the configured models.
+
+**Coursework by Amal Karaoud** · [Full course series](https://github.com/Amalkaraoud/Architecture-Microservices)
+
+---
+
 # TP7 — Microservices « Calculatrice » agentiques avec Spring AI, MCP et Groq
 
 | | |
