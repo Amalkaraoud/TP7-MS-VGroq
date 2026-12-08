@@ -17,6 +17,6 @@ public class DiagnosticAdvice {
         Throwable cause = NestedExceptionUtils.getMostSpecificCause(e);
         System.out.println("[DIAGNOSTIC] " + cause);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("cause", String.valueOf(cause.getMessage())));
+                .body(Map.of("erreur", "Corps JSON illisible")); // detail garde dans la console seulement
     }
 }

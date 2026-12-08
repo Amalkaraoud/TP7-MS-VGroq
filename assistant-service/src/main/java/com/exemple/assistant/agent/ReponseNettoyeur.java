@@ -30,11 +30,15 @@ final class ReponseNettoyeur {
     private ReponseNettoyeur() {
     }
 
-    // Le modele renvoie parfois deux fois de suite exactement le meme texte (« 4242 » au lieu de « 42 »)
+    // Le modele renvoie parfois deux fois de suite exactement la meme phrase
     private static String moitieSiRepete(String texte) {
         int n = texte.length();
         if (n >= 2 && n % 2 == 0 && texte.regionMatches(0, texte, n / 2, n / 2)) {
-            return texte.substring(0, n / 2).strip();
+            String moitie = texte.substring(0, n / 2).strip();
+            // Seule une phrase repetee est coupee : « 11 » ou « 1010 » sont des resultats valides
+            if (moitie.contains(" ") && moitie.chars().anyMatch(Character::isLetter)) {
+                return moitie;
+            }
         }
         return texte;
     }

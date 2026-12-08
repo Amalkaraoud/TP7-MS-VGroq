@@ -32,7 +32,7 @@ public class CalculGrpcService extends CalculGrpc.CalculImplBase {
     // sans @RefreshScope (un proxy empecherait l'enregistrement du service gRPC)
     private void verifierLimite(int a, int b) {
         int max = env.getProperty("calcul.max-operande", Integer.class, Integer.MAX_VALUE);
-        if (Math.abs(a) > max || Math.abs(b) > max) {
+        if (a > max || a < -max || b > max || b < -max) {
             throw new IllegalArgumentException("operande hors limite (max " + max + ")");
         }
     }
@@ -72,6 +72,10 @@ public class CalculGrpcService extends CalculGrpc.CalculImplBase {
         verifierLimite(a, request.getB());
         System.out.println("[calcul-service:" + port + "] gRPC table " + a + " x 1.." + request.getB());
         for (int i = 1; i <= request.getB(); i++) {
+            // Le client a abandonne (echeance ou deconnexion) : on libere le thread
+            if (io.grpc.Context.current().isCancelled()) {
+                return;
+            }
             responseObserver.onNext(CalculReponse.newBuilder()
                     .setOperateur("produit").setA(a).setB(i)
                     .setResultat(calculService.produit(a, i)).setPort(port).build());
@@ -79,6 +83,7 @@ public class CalculGrpcService extends CalculGrpc.CalculImplBase {
                 Thread.sleep(500);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
+                return;
             }
         }
         responseObserver.onCompleted();      // N onNext, puis UN onCompleted

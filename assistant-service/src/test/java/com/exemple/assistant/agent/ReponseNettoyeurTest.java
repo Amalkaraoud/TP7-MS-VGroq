@@ -12,10 +12,17 @@ class ReponseNettoyeurTest {
         assertEquals("42 Je reste a votre disposition.", ReponseNettoyeur.nettoyer("42Je reste a votre disposition."));
     }
 
-    // Observe avec gpt-oss-120b : « 42 » renvoye deux fois de suite
+    // Un nombre ne doit jamais etre modifie, meme si ses deux moities sont identiques
     @Test
-    void ramenePremiereMoitieQuandLeTexteEstRepeteTelQuel() {
-        assertEquals("42", ReponseNettoyeur.nettoyer("4242"));
+    void neModifiePasUnResultatNumerique() {
+        for (String nombre : new String[] {"11", "22", "1010", "4242"}) {
+            assertEquals(nombre, ReponseNettoyeur.nettoyer(nombre));
+        }
+    }
+
+    @Test
+    void ramenePremiereMoitieQuandUnePhraseEstRepetee() {
+        assertEquals("Le total vaut 10.", ReponseNettoyeur.nettoyer("Le total vaut 10.Le total vaut 10."));
     }
 
     @Test

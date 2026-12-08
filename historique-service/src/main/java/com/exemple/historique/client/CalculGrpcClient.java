@@ -67,6 +67,9 @@ public class CalculGrpcClient {
                 .setOperateur(operateur).setA(a).setB(b).build();
 
         System.out.println("[historique-service] gRPC -> " + adresse + " : " + operateur);
-        return CalculGrpc.newBlockingStub(canal).calculer(requete);
+        // Echeance : au-dela de 3 s l'appel echoue avec DEADLINE_EXCEEDED
+        return CalculGrpc.newBlockingStub(canal)
+                .withDeadlineAfter(3, java.util.concurrent.TimeUnit.SECONDS)
+                .calculer(requete);
     }
 }

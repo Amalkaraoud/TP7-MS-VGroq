@@ -30,7 +30,7 @@ public class CalculController {
 
     // Retourne une reponse 400 si a ou b depasse la limite, null sinon
     private ResponseEntity<String> verifierLimite(int a, int b) {
-        if (Math.abs(a) > maxOperande || Math.abs(b) > maxOperande) {
+        if (a > maxOperande || a < -maxOperande || b > maxOperande || b < -maxOperande) {
             return ResponseEntity.badRequest()
                     .body("Erreur : operande hors limite (max "
                             + maxOperande + ")");
@@ -91,23 +91,35 @@ public class CalculController {
     @GetMapping(value = "/produit/{a}/{b}", produces = MediaType.TEXT_PLAIN_VALUE)
     public ResponseEntity<String> produitChemin(@PathVariable("a") int a,
                                                 @PathVariable("b") int b) {
+        ResponseEntity<String> erreur = verifierLimite(a, b);
+        if (erreur != null) return erreur;
         int result = calculService.produit(a, b);
         return ResponseEntity.ok(String.valueOf(result));
     }
 
     @GetMapping("/somme/detail")
-    public Resultat sommeDetail(@RequestParam("a") int a,
-                                @RequestParam("b") int b) {
-        return new Resultat("somme", a, b, calculService.somme(a, b));
+    public ResponseEntity<?> sommeDetail(@RequestParam("a") int a,
+                                         @RequestParam("b") int b) {
+        ResponseEntity<String> erreur = verifierLimite(a, b);
+        if (erreur != null) return erreur;
+        return ResponseEntity.ok(new Resultat("somme", a, b, calculService.somme(a, b)));
     }
 
     @GetMapping("/division/detail")
-    public ResponseEntity<Resultat> divisionDetail(@RequestParam("a") int a,
-                                                   @RequestParam("b") int b) {
+    public ResponseEntity<?> divisionDetail(@RequestParam("a") int a,
+                                            @RequestParam("b") int b) {
+        ResponseEntity<String> erreur = verifierLimite(a, b);
+        if (erreur != null) return erreur;
         if (b == 0) {
             return ResponseEntity.badRequest().build();
         }
         Resultat resultat = new Resultat("division", a, b, calculService.division(a, b));
         return ResponseEntity.ok(resultat);
+    }
+
+    // Depassement de la capacite d'un int : erreur 400 au lieu d'un resultat faux
+    @org.springframework.web.bind.annotation.ExceptionHandler(ArithmeticException.class)
+    public ResponseEntity<String> depassement(ArithmeticException e) {
+        return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
     }
 }

@@ -28,7 +28,7 @@ public class CalculTools {
     // comme CalculGrpcService (TP6, C.1) : un /actuator/refresh suffit.
     private void verifierLimite(int a, int b) {
         int max = env.getProperty("calcul.max-operande", Integer.class, Integer.MAX_VALUE);
-        if (Math.abs(a) > max || Math.abs(b) > max) {
+        if (a > max || a < -max || b > max || b < -max) {
             throw new IllegalArgumentException(
                     "Erreur : operande hors limite (max " + max + ")");
         }

@@ -6,15 +6,15 @@ import org.springframework.stereotype.Service;
 public class Calculatrice {
 
     public int somme(int a, int b) {
-        return a + b;
+        return Math.addExact(a, b);
     }
 
     public int soustraction(int a, int b) {
-        return a - b;
+        return Math.subtractExact(a, b);
     }
 
     public int produit(int a, int b) {
-        return a * b;
+        return Math.multiplyExact(a, b);
     }
 
     public double division(int a, int b) {
