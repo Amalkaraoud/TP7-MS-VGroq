@@ -26,6 +26,18 @@ class ReponseNettoyeurTest {
     }
 
     @Test
+    void coupeLeNombreDoubleQuandLOutilARenvoyeLaMoitie() {
+        assertEquals("42", ReponseNettoyeur.nettoyer("4242", java.util.List.of("[{\"text\":\"42\"}]")));
+        assertEquals("3.5", ReponseNettoyeur.nettoyer("3.53.5", java.util.List.of("3.5")));
+    }
+
+    @Test
+    void gardeLeNombreQuandLOutilLARenvoyeEnEntier() {
+        assertEquals("11", ReponseNettoyeur.nettoyer("11", java.util.List.of("11")));
+        assertEquals("11", ReponseNettoyeur.nettoyer("11", java.util.List.of("[{\"text\":\"11\"}]", "1")));
+    }
+
+    @Test
     void supprimeLaPhraseEnDouble() {
         assertEquals("Le resultat est 10.", ReponseNettoyeur.nettoyer("Le resultat est 10. Le resultat est 10."));
     }

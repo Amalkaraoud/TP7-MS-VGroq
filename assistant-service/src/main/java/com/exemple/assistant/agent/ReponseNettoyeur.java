@@ -1,5 +1,6 @@
 package com.exemple.assistant.agent;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -27,6 +28,8 @@ final class ReponseNettoyeur {
             Pattern.CASE_INSENSITIVE);
     private static final Pattern FIN_INCONNU = Pattern.compile("(?:\\s*Je ne sais pas\\.?)?\\s*" + INCONNU + "\\.?\\s*$");
 
+    private static final Pattern NOMBRE = Pattern.compile("-?(?:0|[1-9]\\d*)(?:\\.\\d+)?");
+
     private ReponseNettoyeur() {
     }
 
@@ -43,11 +46,35 @@ final class ReponseNettoyeur {
         return texte;
     }
 
+    // Nombre double (« 4242 ») : coupe seulement si un outil a renvoye la moitie et jamais le nombre entier
+    private static String nombreRepete(String texte, List<String> resultatsOutils) {
+        int n = texte.length();
+        if (n == 0 || n % 2 != 0 || !texte.regionMatches(0, texte, n / 2, n / 2)) {
+            return texte;
+        }
+        String moitie = texte.substring(0, n / 2);
+        if (!NOMBRE.matcher(moitie).matches()) {
+            return texte;
+        }
+        List<BigDecimal> connus = resultatsOutils.stream()
+                .flatMap(r -> NOMBRE.matcher(r).results())
+                .map(m -> new BigDecimal(m.group()))
+                .toList();
+        boolean moitieConnue = connus.stream().anyMatch(v -> v.compareTo(new BigDecimal(moitie)) == 0);
+        boolean entierConnu = NOMBRE.matcher(texte).matches()
+                && connus.stream().anyMatch(v -> v.compareTo(new BigDecimal(texte)) == 0);
+        return moitieConnue && !entierConnu ? moitie : texte;
+    }
+
     static String nettoyer(String brut) {
+        return nettoyer(brut, List.of());
+    }
+
+    static String nettoyer(String brut, List<String> resultatsOutils) {
         if (brut == null) {
             return "";
         }
-        String texte = moitieSiRepete(brut.strip());
+        String texte = nombreRepete(moitieSiRepete(brut.strip()), resultatsOutils);
         if (texte.equals(INCONNU)) {
             return texte;
         }

@@ -79,7 +79,7 @@ public class CalculatriceAgent {
             brut = confirmation(journal);
         }
         // Garde-fou de presentation : doublons, « JE NE SAIS PAS » parasite, raisonnement en anglais
-        return ReponseNettoyeur.nettoyer(brut);
+        return ReponseNettoyeur.nettoyer(brut, journal.stream().map(JournalOutils.Appel::sortie).toList());
     }
 
     private static boolean vide(String s) {

@@ -1,5 +1,7 @@
 server:
   port: 8888
+  # Ecoute locale uniquement
+  address: 127.0.0.1
 
 spring:
   application:
@@ -26,6 +28,7 @@ eureka:
   instance:
     instance-id: ${spring.application.name}:${server.port}
     prefer-ip-address: true
+    ip-address: 127.0.0.1
     lease-renewal-interval-in-seconds: 5
     lease-expiration-duration-in-seconds: 10
 
