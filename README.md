@@ -2,6 +2,26 @@
 
 Graduate Spring AI lab integrating Groq with MCP tools and testing assistant response safeguards.
 
+## Dépôt et architecture
+
+Dépôt GitHub de ce TP : [Amalkaraoud/TP7-MS-VGroq](https://github.com/Amalkaraoud/TP7-MS-VGroq) · Série complète : [dossier TP7-MS-VGroq](https://github.com/Amalkaraoud/Architecture-Microservices/tree/main/TP7-MS-VGroq)
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'background':'#ffffff','primaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','textColor':'#000000','clusterBkg':'#ffffff','clusterBorder':'#000000','edgeLabelBackground':'#ffffff','titleColor':'#000000'}}}%%
+flowchart TB
+    U["Utilisateur"] -->|"question"| G["gateway-service :8888"]
+    G --> A["assistant-service :8090<br>(agent)"]
+    A <-->|"HTTPS"| L["Modèle Groq"]
+    A -->|"outils MCP, via la passerelle"| M
+    subgraph M["Serveurs d'outils"]
+        direction LR
+        H["historique-service<br>:8082"] -->|"gRPC"| K["calcul-service<br>:8081 et :8083"]
+    end
+    S["eureka-service :8761<br>config-service :9999"] -.->|"annuaire et configuration"| M
+```
+
+L'agent demande au modèle quel outil appeler, puis exécute cet outil par MCP à travers la passerelle.
+
 ## Portfolio overview
 
 **Problem.** Connect a natural-language assistant to calculator and history services and handle empty provider responses around writes.
